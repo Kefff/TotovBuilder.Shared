@@ -414,10 +414,11 @@ System.Exception: Upload error");
         }
 
         [Theory]
-        [InlineData(true, false)]
-        [InlineData(false, false)]
-        [InlineData(false, true)]
-        public async Task UpdateContainer_ShouldUploadAndDeleteBlobsInContainer(bool useBytes, bool alreadyHasHttpHeaders)
+        [InlineData(true, false, true)]
+        [InlineData(false, false, true)]
+        [InlineData(false, true, true)]
+        [InlineData(false, false, false)]
+        public async Task UpdateContainer_ShouldUploadAndDeleteBlobsInContainer(bool useBytes, bool alreadyHasHttpHeaders, bool containerExists)
         {
             // Arrange
             string connectionString = "ConnectionString";
@@ -477,7 +478,7 @@ System.Exception: Upload error");
             Mock<IBlobContainerClientWrapper> blobContainerClientMock = new();
             blobContainerClientMock
                 .Setup(m => m.Exists())
-                .Returns(true)
+                .Returns(containerExists)
                 .Verifiable();
             blobContainerClientMock
                 .Setup(m => m.GetBlobs())
@@ -539,7 +540,7 @@ System.Exception: Upload error");
             indexBlockBlobClientMock.Verify();
             javascriptBlockBlobClientMock.Verify();
             invalidBlockBlobClientMock.Verify();
-
+            blobContainerClientMock.Verify(m => m.Create(), containerExists ? Times.Never() : Times.Once());
         }
 
         [Fact]
